@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>eithoo.vxv</title>
+<meta name="claude:search" content="A link-in-bio page that opens as a top-down driving mini game in a neon sunset beach town. Drag to steer a sports car, dodge traffic, grab cash and nitro, boost a blue GT-R-style coupe away from police, and survive a wanted level to reach the finish. Reaching it shows a mission passed screen, then plays a music video on the page with profile links below.">
+<meta property="og:title" content="eithoo.vxv · new mission available">
+<meta property="og:description" content="Drive. Don't get wasted.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff3d8b;--sun:#ffb347;--teal:#2de2d0;--cash:#7dff9a;--night:#1a0b2e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:#fff;font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#app{position:relative;height:100dvh;max-width:560px;margin:0 auto;overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:14px;right:14px;z-index:5;font-family:Anton,Impact,sans-serif;pointer-events:none;opacity:0;transition:opacity .3s}
+.hud.on{opacity:1}
+.hudrow{display:flex;justify-content:space-between;align-items:center}
+.cash{font-size:28px;color:var(--cash);text-shadow:2px 2px 0 #000}
+.stars{display:flex;gap:2px;font-size:24px}
+.stars b{color:rgba(255,255,255,.25);text-shadow:1px 1px 0 #000}
+.stars b.on{color:#fff;animation:flash .5s steps(2) 3}
+@keyframes flash{50%{color:var(--pink);transform:scale(1.3)}}
+.prog{margin-top:6px;height:10px;background:rgba(0,0,0,.55);border:2px solid #000;position:relative}
+.prog i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--teal),var(--pink));width:0}
+.goal{font:700 13px Barlow;text-shadow:1px 1px 0 #000;margin-top:2px;display:flex;justify-content:space-between}
+.scr{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 20px;opacity:0;pointer-events:none;transition:opacity .35s}
+.scr.show{opacity:1;pointer-events:auto}
+h1{font:400 clamp(48px,15vw,76px)/1 Anton,Impact,sans-serif;margin:0;text-shadow:4px 4px 0 #000}
+h2{font:400 clamp(52px,16vw,90px)/1 Anton,Impact,sans-serif;margin:0;text-shadow:4px 4px 0 #000}
+.sub{font-weight:700;font-size:17px;margin:8px 0 20px;text-shadow:1px 1px 0 #000;max-width:30ch}
+button{font:400 22px Anton,Impact,sans-serif;letter-spacing:1px;color:#000;background:#fff;border:3px solid #000;box-shadow:5px 5px 0 #000;padding:12px 28px;min-height:54px;cursor:pointer}
+button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.pink{background:var(--pink);color:#fff}
+.tip{font-size:14px;opacity:.9;margin-top:16px;text-shadow:1px 1px 0 #000}
+#start{justify-content:flex-end;padding-bottom:calc(60px + env(safe-area-inset-bottom));background:linear-gradient(transparent 35%,rgba(20,6,36,.88))}
+#wasted{background:rgba(70,0,0,.4);backdrop-filter:grayscale(1);-webkit-backdrop-filter:grayscale(1)}
+#wasted h2{color:#d21f1f;transform:scale(1.7);transition:transform 1.1s}
+#wasted.show h2{transform:scale(1)}
+#passed{background:rgba(0,0,0,.5)}
+#passed h2{color:var(--sun);font-size:clamp(44px,13vw,72px)}
+#passed .r{font:400 28px Anton,Impact,sans-serif;text-shadow:3px 3px 0 #000;margin-bottom:22px}
+#end{justify-content:flex-start;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top)) 16px 40px;background:radial-gradient(120% 60% at 50% 0,#7a1f6e,#1a0b2e 70%);touch-action:pan-y}
+.np{font:700 15px Barlow;color:var(--sun);margin:6px 0 2px}
+.title{font:400 40px/1.05 Anton,Impact,sans-serif;margin:0;text-shadow:3px 3px 0 #000}
+.by{font-weight:700;opacity:.85;margin:2px 0 14px}
+.vid{width:100%;aspect-ratio:16/9;background:#000;border:3px solid #000;box-shadow:6px 6px 0 #000;position:relative;flex:none}
+.vid.tall{aspect-ratio:9/16;width:min(100%,calc(62dvh * 9 / 16))}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.links{display:grid;gap:10px;width:100%;margin-top:22px}
+.links a{color:#fff;background:#000;border:2px solid #fff;padding:12px 14px;text-decoration:none;font-weight:700;font-size:17px;display:flex;justify-content:space-between;min-height:48px;align-items:center}
+.links a span{color:var(--teal)}
+.again{margin-top:14px;background:none;color:#fff;border:0;box-shadow:none;font:700 15px Barlow;text-decoration:underline;min-height:44px;padding:0 8px}
+#nitro{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;width:96px;height:96px;border-radius:50%;padding:0;background:#2a6bff;color:#fff;font-size:20px;display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none}
+#nitro.on{display:flex}
+#nitro.ready{animation:pulse 1s infinite}
+#nitro small{font:700 12px Barlow;margin-top:4px}
+@keyframes pulse{50%{box-shadow:5px 5px 0 #000,0 0 0 8px rgba(42,107,255,.45)}}
+.meter{position:absolute;left:14px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;width:min(46%,200px);display:none;font:700 13px Barlow;text-shadow:1px 1px 0 #000}
+.meter.on{display:block}
+.meter div{height:12px;border:2px solid #000;background:rgba(0,0,0,.55);margin-top:3px}
+.meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2a6bff,#2de2d0)}
+.alert{position:absolute;left:0;right:0;top:30%;z-index:6;text-align:center;font:400 34px Anton,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .2s}
+.alert.on{opacity:1;animation:blink .4s steps(2) 5}
+@keyframes blink{50%{color:#ff3d8b}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-5px)}75%{transform:translate(-4px,6px)}}
+@media (prefers-reduced-motion:reduce){.shake,.stars b.on,#nitro.ready,.alert.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+
+  <div class="hud" id="hud">
+    <div class="hudrow"><div class="cash" id="cash">$0</div><div class="stars" id="stars"></div></div>
+    <div class="prog"><i id="bar"></i></div>
+    <div class="goal"><span>Drive to eithoos' crib</span><span id="dist">1.2 km</span></div>
+  </div>
+
+  <div class="meter" id="meter">Nitro<div><i id="nbar"></i></div></div>
+  <button id="nitro" aria-label="Nitro boost">NITRO<small>hold</small></button>
+  <div class="alert" id="alert">COPS! HIT NITRO</div>
+
+  <section class="scr show" id="start">
+    <h1>eithoo.vxv</h1>
+    <p class="sub">New mission: get to my crib alive. Dodge traffic, grab cash, lose the cops.</p>
+    <button class="pink" id="go">Start driving</button>
+    <p class="tip">Drag to steer · hold NITRO to lose the cops<br>Computer: arrow keys + space bar</p>
+  </section>
+
+  <section class="scr" id="wasted" role="dialog" aria-label="Wasted">
+    <h2>WASTED</h2>
+    <p class="sub" id="wmsg"></p>
+    <button id="retry">Try again</button>
+  </section>
+
+  <section class="scr" id="passed" role="dialog" aria-label="Mission passed">
+    <h2>MISSION PASSED</h2>
+    <div class="r" id="resp">RESPECT +</div>
+    <button class="pink" id="play">▶ Play the song</button>
+  </section>
+
+  <section class="scr" id="end">
+    <p class="np">Now playing on the island radio</p>
+    <p class="title">My Only Vice</p>
+    <p class="by">Justice, The Weeknd</p>
+    <div class="vid" id="vid"></div>
+    <div class="links">
+      <a href="https://www.instagram.com/eithoo.vxv/" target="_blank" rel="noopener">Instagram · @eithoo.vxv <span>↗</span></a>
+      <a href="https://www.threads.net/@eithoo.vxv" target="_blank" rel="noopener">Threads · @eithoo.vxv <span>↗</span></a>
+    </div>
+    <button class="again" id="again">Drive again</button>
+  </section>
+</div>
+
+<script>
+{
+// ---- Song / video settings ----
+// YouTube video id (the part after watch?v=). Leave empty to use the Spotify player.
+const YT_ID = "";
+// TikTok video id (from tiktok.com/@user/video/<id>). Used first when set.
+const TT_ID = "7713892644186754326";
+const SPOTIFY = "4y7O0hMC3IlGnTrORMxj9f";
+
+const $ = id => document.getElementById(id);
+const cv = $("c"), ctx = cv.getContext("2d"), app = $("app");
+let W = 360, H = 640, dpr = 1;
+function fit(){
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = app.clientWidth; H = app.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (g && state !== "drive"){ g.y = H * .78; draw(); }
+}
+
+// ---- audio ----
+let ac, eng, engGain, siren, sirenGain;
+function audio(){
+  if (ac) return;
+  try{
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    eng = ac.createOscillator(); eng.type = "sawtooth"; engGain = ac.createGain(); engGain.gain.value = 0;
+    const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 500;
+    eng.connect(f).connect(engGain).connect(ac.destination); eng.start();
+    siren = ac.createOscillator(); siren.type = "triangle"; sirenGain = ac.createGain(); sirenGain.gain.value = 0;
+    siren.connect(sirenGain).connect(ac.destination); siren.start();
+  }catch(e){ ac = null; }
+}
+function beep(fr, d = .12, type = "square", when = 0, vol = .08){
+  if (!ac) return;
+  const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + when;
+  o.type = type; o.frequency.value = fr;
+  gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+}
+function quiet(){ if (ac){ engGain.gain.setTargetAtTime(0, ac.currentTime, .05); sirenGain.gain.setTargetAtTime(0, ac.currentTime, .05); } }
+
+// ---- game state ----
+const GOAL = 1200;
+const LANES = 3;
+const COLORS = ["#2de2d0", "#ffd23f", "#8a5cff", "#ff8c42", "#e9e9f2", "#3a86ff"];
+const DEATH = [
+  "You drove like you were late for a Barça match.",
+  "The island has one road. You still crashed.",
+  "Respect: 0. Insurance: also 0.",
+  "Pedri would never.",
+  "Should have taken the jet ski."
+];
+let g = null, raf = 0, last = 0, state = "menu", shownStars = 0;
+const input = {x: null, l: false, r: false, n: false};
+
+function road(){ const rw = Math.min(W * .72, 340); return {l: (W - rw) / 2, w: rw}; }
+function laneX(i){ const r = road(); return r.l + r.w * (i + .5) / LANES; }
+
+function reset(){
+  g = {x: W / 2, y: H * .78, vx: 0, speed: 260, dist: 0, cash: 0, stars: 0, t: 0,
+       cars: [], bills: [], cans: [], palms: [], dash: 0, spawn: 1, billT: .6, canT: 4, cops: 0, n2o: 100, boost: false, warned: false, flame: 0};
+  for (let i = 0; i < 10; i++) g.palms.push({side: i % 2, y: i * H / 5 - H, s: .8 + Math.random() * .5});
+  shownStars = 0;
+  hud();
+}
+
+function hud(){
+  $("cash").textContent = "$" + g.cash.toLocaleString("en-US");
+  $("stars").innerHTML = [0, 1, 2, 3, 4].map(k => `<b class="${k < g.stars ? "on" : ""}">★</b>`).join("");
+  $("bar").style.width = Math.min(100, g.dist / GOAL * 100) + "%";
+  $("dist").textContent = Math.max(0, (GOAL - g.dist) / 1000).toFixed(1) + " km";
+}
+
+function show(id){
+  for (const s of document.querySelectorAll(".scr")) s.classList.toggle("show", s.id === id);
+  $("hud").classList.toggle("on", id === "");
+  $("nitro").classList.toggle("on", id === ""); $("meter").classList.toggle("on", id === "");
+  if (id !== "") $("alert").classList.remove("on");
+}
+
+function start(){
+  audio(); if (ac && ac.state === "suspended") ac.resume();
+  beep(660); beep(990, .12, "square", .1);
+  reset(); input.n = false; state = "drive"; show("");
+  last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+
+function spawnCar(){
+  const lane = Math.floor(Math.random() * LANES);
+  const cop = g.stars >= 2 && Math.random() < .15 + g.stars * .06;
+  if (cop) g.cars.push({x: laneX(lane), y: H + 80, v: 0, cop: true});
+  else g.cars.push({x: laneX(lane), y: -90, v: g.speed * (.35 + Math.random() * .3), cop: false, c: COLORS[Math.random() * COLORS.length | 0]});
+}
+
+function loop(now){
+  const dt = Math.max(0, Math.min(.033, (now - last) / 1000)); last = now;
+  try{
+    if (state === "drive" && dt > 0) step(dt);
+    draw();
+  }catch(err){
+    $("dist").textContent = "error: " + err.message;
+  }
+  if (state === "drive" || state === "dead" || state === "won") raf = requestAnimationFrame(loop);
+}
+
+function step(dt){
+  g.t += dt;
+  const r = road();
+  const base = Math.min(520, 260 + g.t * 8);
+  g.boost = input.n && g.n2o > 0;
+  if (g.boost) g.n2o = Math.max(0, g.n2o - 38 * dt); else g.n2o = Math.min(100, g.n2o + 7 * dt);
+  g.speed += ((g.boost ? base * 1.75 : base) - g.speed) * Math.min(1, dt * 4);
+  g.dist += g.speed * dt / 6;
+  g.flame = g.boost ? g.flame + dt : 0;
+  $("nbar").style.width = g.n2o + "%";
+  $("nitro").classList.toggle("ready", g.cops > 0 && g.n2o > 30 && !g.boost);
+  if (g.boost && ac && Math.random() < dt * 8) beep(90 + Math.random() * 60, .12, "sawtooth", 0, .03);
+  g.stars = Math.min(5, Math.floor(g.dist / (GOAL / 5.5)));
+  if (g.stars > shownStars){ shownStars = g.stars; beep(1200, .1); beep(900, .1, "square", .1); hud(); }
+
+  let target = g.x;
+  if (input.x !== null) target = input.x;
+  if (input.l) target = g.x - 40;
+  if (input.r) target = g.x + 40;
+  target = Math.max(r.l + 22, Math.min(r.l + r.w - 22, target));
+  const nx = g.x + (target - g.x) * Math.min(1, dt * 10);
+  g.vx = (nx - g.x) / dt || 0; g.x = nx;
+
+  const dy = g.speed * dt;
+  g.dash = (g.dash + dy) % 60;
+  for (const p of g.palms){ p.y += dy; if (p.y > H + 120){ p.y -= H + 240 + Math.random() * 80; p.s = .8 + Math.random() * .5; } }
+
+  g.spawn -= dt;
+  if (g.spawn <= 0){ spawnCar(); g.spawn = Math.max(.4, 1.1 - g.t * .02) * (.7 + Math.random() * .6); }
+  g.canT -= dt;
+  if (g.canT <= 0){ g.cans.push({x: laneX(Math.random() * LANES | 0), y: -40}); g.canT = 4 + Math.random() * 3; }
+  g.billT -= dt;
+  if (g.billT <= 0){ g.bills.push({x: laneX(Math.random() * LANES | 0), y: -40}); g.billT = .9 + Math.random() * 1.2; }
+
+  for (const c of g.cars){
+    c.y += (g.speed - c.v) * dt;
+    if (c.hit){ c.x += c.kx * 420 * dt; c.spin = (c.spin || 0) + c.kx * 8 * dt; }
+    if (c.cop){
+      // cops run a bit faster than your normal top speed, but nitro leaves them behind
+      c.v = base + 70 + g.stars * 10;
+      c.x += Math.sign(g.x - c.x) * Math.min(Math.abs(g.x - c.x), 40 * dt);
+    }
+  }
+  g.cars = g.cars.filter(c => c.y < H + (c.cop ? 120 : 200) && c.y > -260);
+  for (const b of g.bills) b.y += dy;
+  for (const n of g.cans) n.y += dy;
+  g.cans = g.cans.filter(n => n.y < H + 40 && !n.got);
+  for (const n of g.cans){
+    if (Math.abs(n.x - g.x) < 34 && Math.abs(n.y - g.y) < 44){ n.got = true; g.n2o = Math.min(100, g.n2o + 45); beep(500, .1, "triangle"); beep(1000, .15, "triangle", .07); }
+  }
+  g.bills = g.bills.filter(b => b.y < H + 40 && !b.got);
+
+  for (const c of g.cars){
+    if (c.hit) continue;
+    if (Math.abs(c.x - g.x) < 28 && Math.abs(c.y - g.y) < 52){
+      if (g.boost && !c.cop){ c.hit = true; c.kx = c.x < g.x ? -1 : 1; g.cash += 50; beep(140, .2, "square", 0, .1); app.classList.remove("shake"); void app.offsetWidth; app.classList.add("shake"); continue; }
+      return crash(c.cop);
+    }
+  }
+  for (const b of g.bills){
+    if (Math.abs(b.x - g.x) < 34 && Math.abs(b.y - g.y) < 44){
+      b.got = true; g.cash += [100, 250, 500][Math.random() * 3 | 0];
+      beep(1320, .08); beep(1760, .1, "square", .06); hud();
+    }
+  }
+  g.cops = g.cars.filter(c => c.cop && c.y > -40 && c.y < H + 100).length;
+  if (g.cops && !g.warned){ g.warned = true; $("alert").classList.add("on"); setTimeout(() => $("alert").classList.remove("on"), 2200); }
+
+  if (ac){
+    eng.frequency.setTargetAtTime(55 + g.speed * .14 + Math.abs(g.vx) * .02, ac.currentTime, .05);
+    engGain.gain.setTargetAtTime(.035, ac.currentTime, .1);
+    siren.frequency.setTargetAtTime((Math.floor(g.t * 2.5) % 2) ? 760 : 980, ac.currentTime, .02);
+    sirenGain.gain.setTargetAtTime(g.cops ? .025 : 0, ac.currentTime, .1);
+  }
+
+  if ((g.t * 10 | 0) % 3 === 0) hud();
+  if (g.dist >= GOAL) win();
+}
+
+function crash(cop){
+  state = "dead"; quiet();
+  [392, 330, 262, 196].forEach((f, k) => beep(f, .35, "sawtooth", k * .22, .07));
+  app.classList.remove("shake"); void app.offsetWidth; app.classList.add("shake");
+  $("wmsg").textContent = cop ? "Busted by the island police. They don't give up." : DEATH[Math.random() * DEATH.length | 0];
+  setTimeout(() => show("wasted"), 250);
+}
+
+function win(){
+  state = "won"; quiet(); hud();
+  [523, 659, 784, 1047, 784, 1047].forEach((f, k) => beep(f, .22, "triangle", k * .13));
+  $("resp").textContent = "RESPECT +   $" + g.cash.toLocaleString("en-US");
+  show("passed");
+}
+
+// ---- drawing ----
+function rr(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+function car(x, y, col, cop){
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(-14, -26, 34, 62);
+  ctx.fillStyle = col; rr(-17, -31, 34, 62, 8); ctx.fill();
+  ctx.fillStyle = "#0d0d16"; rr(-13, -16, 26, 14, 4); ctx.fill(); rr(-12, 12, 24, 9, 3); ctx.fill();
+  if (cop){
+    ctx.fillStyle = "#fff"; ctx.fillRect(-17, -2, 34, 10);
+    const on = Math.floor(performance.now() / 140) % 2;
+    ctx.fillStyle = on ? "#ff2a2a" : "#2a6bff"; ctx.fillRect(-12, -1, 11, 7);
+    ctx.fillStyle = on ? "#2a6bff" : "#ff2a2a"; ctx.fillRect(1, -1, 11, 7);
+  } else {
+    ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(-3, -30, 6, 13);
+  }
+  ctx.fillStyle = "#fff6c2"; ctx.fillRect(-14, -31, 7, 3); ctx.fillRect(7, -31, 7, 3);
+  ctx.fillStyle = "#ff2a4d"; ctx.fillRect(-14, 28, 7, 3); ctx.fillRect(7, 28, 7, 3);
+  ctx.restore();
+}
+// player: GT-R style coupe, top-down (wide body, rear wing, quad round taillights, hood vents)
+function gtr(){
+  const body = "#1f3fbf", hi = "#4f78ff", dark = "#0c1230";
+  ctx.fillStyle = "rgba(0,0,0,.4)"; rr(-17, -31, 38, 70, 10); ctx.fill();
+  // tyres
+  ctx.fillStyle = "#050505"; ctx.fillRect(-21, -24, 6, 14); ctx.fillRect(15, -24, 6, 14); ctx.fillRect(-21, 14, 6, 15); ctx.fillRect(15, 14, 6, 15);
+  // body with flared arches
+  ctx.fillStyle = body; ctx.beginPath();
+  ctx.moveTo(-12, -35); ctx.quadraticCurveTo(0, -38, 12, -35); ctx.lineTo(17, -26); ctx.lineTo(19, -8); ctx.lineTo(17, 4); ctx.lineTo(20, 16); ctx.lineTo(19, 33); ctx.quadraticCurveTo(0, 37, -19, 33); ctx.lineTo(-20, 16); ctx.lineTo(-17, 4); ctx.lineTo(-19, -8); ctx.lineTo(-17, -26); ctx.closePath(); ctx.fill();
+  // hood shine + vents
+  ctx.fillStyle = hi; ctx.fillRect(-2, -34, 4, 16);
+  ctx.fillStyle = dark; ctx.fillRect(-10, -27, 5, 6); ctx.fillRect(5, -27, 5, 6);
+  // windscreen, roof, rear glass
+  ctx.fillStyle = "#0b0f1f"; ctx.beginPath(); ctx.moveTo(-13, -14); ctx.lineTo(13, -14); ctx.lineTo(11, -4); ctx.lineTo(-11, -4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = body; rr(-11, -4, 22, 14, 3); ctx.fill();
+  ctx.fillStyle = hi; ctx.fillRect(-8, -2, 16, 2);
+  ctx.fillStyle = "#0b0f1f"; ctx.beginPath(); ctx.moveTo(-11, 10); ctx.lineTo(11, 10); ctx.lineTo(13, 18); ctx.lineTo(-13, 18); ctx.closePath(); ctx.fill();
+  // mirrors
+  ctx.fillStyle = body; ctx.fillRect(-20, -12, 4, 4); ctx.fillRect(16, -12, 4, 4);
+  // rear wing
+  ctx.fillStyle = dark; ctx.fillRect(-19, 27, 38, 5); ctx.fillRect(-12, 24, 3, 4); ctx.fillRect(9, 24, 3, 4);
+  // headlights
+  ctx.fillStyle = "#e8f4ff"; ctx.beginPath(); ctx.moveTo(-14, -31); ctx.lineTo(-6, -35); ctx.lineTo(-6, -32); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(14, -31); ctx.lineTo(6, -35); ctx.lineTo(6, -32); ctx.closePath(); ctx.fill();
+  // quad round taillights
+  ctx.fillStyle = "#ff2a4d";
+  for (const x of [-14, -8, 8, 14]){ ctx.beginPath(); ctx.arc(x, 34, 2.6, 0, 7); ctx.fill(); }
+}
+function palm(x, y, s, side){
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * (side ? -1 : 1), s);
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(14, 10, 34, 14, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#1f6e4a"; ctx.lineWidth = 7; ctx.lineCap = "round";
+  for (let a = 0; a < 6; a++){
+    const ang = a / 6 * Math.PI * 2 + .3;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(Math.cos(ang) * 22, Math.sin(ang) * 22 - 6, Math.cos(ang) * 38, Math.sin(ang) * 38); ctx.stroke();
+  }
+  ctx.fillStyle = "#6b3e1f"; ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function draw(){
+  const r = road(), t = performance.now() / 1000;
+  // sea + waves on the left
+  ctx.fillStyle = "#1b9aaa"; ctx.fillRect(0, 0, r.l, H);
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
+  for (let i = 0; i < 12; i++){
+    const yy = ((i * 70 + g.dash * 1.3) % (H + 70)) - 35;
+    ctx.beginPath(); ctx.moveTo(6, yy); ctx.quadraticCurveTo(r.l * .3, yy - 6 + Math.sin(t + i) * 3, r.l * .6, yy); ctx.stroke();
+  }
+  ctx.fillStyle = "#f2d49b"; ctx.fillRect(r.l - 18, 0, 18, H);
+  // neon town on the right
+  ctx.fillStyle = "#3b1460"; ctx.fillRect(r.l + r.w, 0, W - r.l - r.w, H);
+  ctx.fillStyle = "#f2d49b"; ctx.fillRect(r.l + r.w, 0, 10, H);
+  const bx = r.l + r.w + 14, bw = W - bx - 4;
+  if (bw > 10){
+    for (let i = -1; i < Math.ceil(H / 120) + 1; i++){
+      const yy = ((i * 120 + g.dash * 2) % (H + 120)) - 60;
+      ctx.fillStyle = i % 2 ? "#ff3d8b" : "#2de2d0"; ctx.globalAlpha = .85;
+      ctx.fillRect(bx, yy, bw, 90); ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      for (let k = 0; k < 4; k++) ctx.fillRect(bx + 6, yy + 10 + k * 20, Math.max(4, bw - 12), 6);
+    }
+  }
+  // road
+  ctx.fillStyle = "#2b2236"; ctx.fillRect(r.l, 0, r.w, H);
+  ctx.fillStyle = "#ffd23f"; ctx.fillRect(r.l + 4, 0, 4, H); ctx.fillRect(r.l + r.w - 8, 0, 4, H);
+  ctx.fillStyle = "rgba(255,255,255,.7)";
+  for (let ln = 1; ln < LANES; ln++){
+    const lx = r.l + r.w * ln / LANES - 2;
+    for (let yy = -60 + g.dash; yy < H; yy += 60) ctx.fillRect(lx, yy, 4, 32);
+  }
+  // finish line
+  const left = (GOAL - g.dist) * 6;
+  if (left < H){
+    const fy = g.y - left - 40;
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++){
+      ctx.fillStyle = (i + j) % 2 ? "#000" : "#fff"; ctx.fillRect(r.l + i * r.w / 12, fy + j * 12, r.w / 12 + 1, 12);
+    }
+    ctx.fillStyle = "#fff"; ctx.font = "26px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("EITHOOS' CRIB", W / 2, fy - 12);
+  }
+  for (const p of g.palms) palm(p.side ? r.l + r.w + 8 : r.l - 10, p.y, p.s, p.side);
+  for (const b of g.bills){
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.sin(t * 4 + b.x) * .2);
+    ctx.fillStyle = "#1e7a3a"; ctx.fillRect(-16, -9, 32, 18);
+    ctx.fillStyle = "#7dff9a"; ctx.fillRect(-13, -6, 26, 12);
+    ctx.fillStyle = "#0b3d1c"; ctx.font = "bold 13px Barlow, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("$", 0, 1);
+    ctx.restore();
+  }
+  for (const n of g.cans){
+    ctx.save(); ctx.translate(n.x, n.y);
+    ctx.fillStyle = "#2a6bff"; rr(-10, -16, 20, 32, 5); ctx.fill();
+    ctx.fillStyle = "#cfe0ff"; ctx.fillRect(-4, -21, 8, 6);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 12px Barlow, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("N₂O", 0, 2);
+    ctx.restore();
+  }
+  for (const c of g.cars){
+    if (c.spin){ ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.spin); car(0, 0, c.c, false); ctx.restore(); }
+    else car(c.x, c.y, c.cop ? "#15151f" : c.c, c.cop);
+  }
+  if (g.boost){
+    const fl = 18 + Math.random() * 16;
+    for (const ox of [-8, 8]){
+      ctx.fillStyle = "#2de2d0"; ctx.beginPath(); ctx.moveTo(g.x + ox - 5, g.y + 36); ctx.lineTo(g.x + ox + 5, g.y + 36); ctx.lineTo(g.x + ox, g.y + 36 + fl); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(g.x + ox - 2, g.y + 36); ctx.lineTo(g.x + ox + 2, g.y + 36); ctx.lineTo(g.x + ox, g.y + 36 + fl * .5); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
+    for (let i = 0; i < 14; i++){ const lx = Math.random() * W, ly = Math.random() * H; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 40 + Math.random() * 40); ctx.stroke(); }
+  }
+  ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.max(-.25, Math.min(.25, g.vx / 1600)));
+  gtr();
+  ctx.restore();
+  if (g.cops && state === "drive"){
+    ctx.fillStyle = Math.floor(t * 7) % 2 ? "rgba(255,40,40,.12)" : "rgba(40,90,255,.12)";
+    ctx.fillRect(0, 0, W, H);
+  }
+  const gr = ctx.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, "rgba(122,31,110,.35)"); gr.addColorStop(.5, "rgba(255,61,139,.05)"); gr.addColorStop(1, "rgba(26,11,46,.35)");
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+}
+
+// ---- input ----
+const px = e => e.clientX - app.getBoundingClientRect().left;
+app.addEventListener("pointerdown", e => { if (state === "drive") input.x = px(e); });
+app.addEventListener("pointermove", e => { if (state === "drive" && (e.buttons || e.pointerType === "touch")) input.x = px(e); });
+for (const ev of ["pointerup", "pointercancel", "pointerleave"]) app.addEventListener(ev, () => { input.x = null; });
+addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key === "a"){ input.l = true; input.x = null; }
+  if (e.key === "ArrowRight" || e.key === "d"){ input.r = true; input.x = null; }
+});
+addEventListener("keyup", e => {
+  if (e.key === "ArrowLeft" || e.key === "a") input.l = false;
+  if (e.key === "ArrowRight" || e.key === "d") input.r = false;
+});
+
+const nb = $("nitro");
+nb.addEventListener("pointerdown", e => { e.stopPropagation(); input.n = true; audio(); });
+for (const ev of ["pointerup", "pointercancel", "pointerleave"]) nb.addEventListener(ev, e => { e.stopPropagation(); input.n = false; });
+addEventListener("keydown", e => { if (e.code === "Space" && state === "drive"){ e.preventDefault(); input.n = true; } });
+addEventListener("keyup", e => { if (e.code === "Space") input.n = false; });
+$("go").addEventListener("click", start);
+$("retry").addEventListener("click", start);
+$("play").addEventListener("click", () => {
+  // this tap is what lets the browser start the music with sound
+  if (TT_ID) $("vid").classList.add("tall");
+  $("vid").innerHTML = TT_ID
+    ? `<iframe src="https://www.tiktok.com/player/v1/${TT_ID}?autoplay=1&loop=1&music_info=1&description=0&rel=0&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1" title="My Only Vice" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`
+    : YT_ID
+    ? `<iframe src="https://www.youtube.com/embed/${YT_ID}?autoplay=1&playsinline=1&rel=0" title="My Only Vice" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+    : `<iframe src="https://open.spotify.com/embed/track/${SPOTIFY}?utm_source=generator&theme=0" title="My Only Vice on Spotify" allow="autoplay; encrypted-media; fullscreen"></iframe>`;
+  state = "menu"; cancelAnimationFrame(raf);
+  show("end");
+});
+$("again").addEventListener("click", () => { $("vid").innerHTML = ""; start(); });
+
+const ro = new ResizeObserver(fit);
+reset(); fit(); ro.observe(app);
+document.fonts?.ready.then(() => { if (state === "menu") draw(); });
+}
+</script>
+</body>
+</html>
