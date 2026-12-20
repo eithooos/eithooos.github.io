@@ -352,6 +352,7 @@ function step(dt){
 
   if ((g.t * 10 | 0) % 3 === 0) hud();
   if (g.dist >= GOAL) win();
+  else if (!scared && g.t >= 7) jumpScare();
 }
 
 function crash(cop){
@@ -575,11 +576,11 @@ $("play").addEventListener("click", () => {
   setTimeout(() => { if (!muted){ yt("unMute"); yt("playVideo"); } }, 800);
   state = "menu"; cancelAnimationFrame(raf); quiet();
   show("end");
-  scared = false; armScare(16000); // ~1s for the video to start, then 15s of song
+
 });
 $("snd").addEventListener("click", () => sound(muted));
-// jump scare: once, after 15 seconds of the song actually playing
-let scareT = null, scared = false;
+// jump scare sound + face
+let scared = false;
 function scream(){
   try{
     audio(); if (ac.state === "suspended") ac.resume();
@@ -596,14 +597,17 @@ function scream(){
     o.connect(og).connect(ac.destination); o.start(t); o.stop(t + len);
   }catch(e){}
 }
+// fires once per visit, 7 seconds into the drive; the game freezes underneath it
 function jumpScare(){
-  if (scared || state !== "menu" || !$("end").classList.contains("show")) return;
-  scared = true;
-  yt("setVolume", [15]);
+  if (scared || state !== "drive") return;
+  scared = true; state = "scare"; quiet(); input.x = null; input.n = false; steerId = null;
   $("scare").classList.add("on"); scream();
-  setTimeout(() => { $("scare").classList.remove("on"); if (!muted) yt("setVolume", [100]); }, 1400);
+  setTimeout(() => {
+    $("scare").classList.remove("on");
+    if (state === "scare"){ state = "drive"; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+  }, 1400);
 }
-function armScare(ms){ clearTimeout(scareT); scareT = setTimeout(jumpScare, ms); armScare.at = Date.now(); armScare.left = ms; }
+
 function pause(){
   if (state !== "drive") return;
   state = "paused"; quiet(); input.x = null; input.n = false; steerId = null;
@@ -621,14 +625,11 @@ addEventListener("keydown", e => { if (e.key === "p" || e.key === "Escape"){ if 
 let vpaused = false;
 $("vpp").addEventListener("click", () => {
   vpaused = !vpaused; yt(vpaused ? "pauseVideo" : "playVideo");
-  if (!scared){
-    if (vpaused){ clearTimeout(scareT); armScare.left -= Date.now() - armScare.at; }
-    else armScare(Math.max(500, armScare.left));
-  }
+
   $("vpp").setAttribute("aria-label", vpaused ? "Play" : "Pause");
   $("vppp").setAttribute("d", vpaused ? "M8 5v14l11-7z" : "M6 5h4v14H6zm8 0h4v14h-4z");
 });
-$("again").addEventListener("click", () => { clearTimeout(scareT); $("vid").innerHTML = ""; fr = null; start(); });
+$("again").addEventListener("click", () => { $("vid").innerHTML = ""; fr = null; start(); });
 
 const ro = new ResizeObserver(fit);
 reset(); fit(); ro.observe(app);
