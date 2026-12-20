@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>eithoo.vxv</title>
-<meta name="claude:search" content="A link-in-bio page that opens as a top-down driving mini game in a neon sunset beach town. Drag to steer a sports car, dodge traffic, grab cash and nitro, boost a blue GT-R-style coupe away from police, and survive a wanted level to reach the finish. Reaching it shows a mission passed screen, then plays a music video on the page with profile links below.">
+<meta name="claude:search" content="A link-in-bio page that opens as a top-down driving mini game in a neon sunset beach town. Drag to steer a sports car, dodge traffic, grab cash and nitro, boost a blue GT-R-style coupe away from police, and survive a wanted level to reach the finish. Reaching it shows a mission passed screen, then plays the music video fullscreen with small profile link buttons.">
 <meta property="og:title" content="eithoo.vxv · new mission available">
 <meta property="og:description" content="Drive. Don't get wasted.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,29 +44,19 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 #passed{background:rgba(0,0,0,.5)}
 #passed h2{color:var(--sun);font-size:clamp(44px,13vw,72px)}
 #passed .r{font:400 28px Anton,Impact,sans-serif;text-shadow:3px 3px 0 #000;margin-bottom:22px}
-#end{justify-content:flex-start;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top)) 16px 40px;background:radial-gradient(120% 60% at 50% 0,#7a1f6e,#1a0b2e 70%);touch-action:pan-y}
-.np{font:700 15px Barlow;color:var(--sun);margin:6px 0 2px}
-.title{font:400 40px/1.05 Anton,Impact,sans-serif;margin:0;text-shadow:3px 3px 0 #000}
-.by{font-weight:700;opacity:.85;margin:2px 0 14px}
-.vid{width:100%;aspect-ratio:16/9;background:#000;border:3px solid #000;box-shadow:6px 6px 0 #000;position:relative;flex:none}
-.vid.tall{aspect-ratio:9/16;width:min(100%,calc(62dvh * 9 / 16))}
-.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.links{display:grid;gap:10px;width:100%;margin-top:22px}
-.links a{color:#fff;background:#000;border:2px solid #fff;padding:12px 14px;text-decoration:none;font-weight:700;font-size:17px;display:flex;justify-content:space-between;min-height:48px;align-items:center}
-.links a span{color:var(--teal)}
-.again{margin-top:14px;background:none;color:#fff;border:0;box-shadow:none;font:700 15px Barlow;text-decoration:underline;min-height:44px;padding:0 8px}
-#nitro{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;width:96px;height:96px;border-radius:50%;padding:0;background:#2a6bff;color:#fff;font-size:20px;display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none}
-#nitro.on{display:flex}
-#nitro.ready{animation:pulse 1s infinite}
-#nitro small{font:700 12px Barlow;margin-top:4px}
-@keyframes pulse{50%{box-shadow:5px 5px 0 #000,0 0 0 8px rgba(42,107,255,.45)}}
-.meter{position:absolute;left:14px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;width:min(46%,200px);display:none;font:700 13px Barlow;text-shadow:1px 1px 0 #000}
-.meter.on{display:block}
-.meter div{height:12px;border:2px solid #000;background:rgba(0,0,0,.55);margin-top:3px}
-.meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2a6bff,#2de2d0)}
-.alert{position:absolute;left:0;right:0;top:30%;z-index:6;text-align:center;font:400 34px Anton,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .2s}
-.alert.on{opacity:1;animation:blink .4s steps(2) 5}
-@keyframes blink{50%{color:#ff3d8b}}
+#end{position:fixed;inset:0;padding:0;background:#000;justify-content:flex-end;z-index:20}
+#vid{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#vid iframe{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);border:0}
+.veil{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35),transparent 22%,transparent 60%,rgba(0,0,0,.8));pointer-events:none}
+.np{position:relative;width:100%;max-width:900px;padding:0 22px calc(26px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:16px;text-align:left}
+.np small{display:block;font:700 13px Barlow;color:var(--sun);letter-spacing:.3px}
+.np b{display:block;font:400 clamp(30px,8vw,44px)/1 Anton,Impact,sans-serif}
+.np span{font-weight:700;opacity:.85}
+.ctl{display:flex;gap:10px;flex:none}
+.ctl a,.ctl button{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);box-shadow:none;color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ctl svg{width:22px;height:22px;fill:currentColor}
+.top{position:absolute;top:calc(16px + env(safe-area-inset-top));left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;font:400 22px Anton,Impact,sans-serif;text-shadow:2px 2px 0 #000}
+.top button{font:700 14px Barlow;background:none;border:0;box-shadow:none;color:#fff;min-height:44px;padding:0;text-decoration:underline}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-5px)}75%{transform:translate(-4px,6px)}}
 @media (prefers-reduced-motion:reduce){.shake,.stars b.on,#nitro.ready,.alert.on{animation:none}}
@@ -106,15 +96,17 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
   </section>
 
   <section class="scr" id="end">
-    <p class="np">Now playing on the island radio</p>
-    <p class="title">My Only Vice</p>
-    <p class="by">Justice, The Weeknd</p>
-    <div class="vid" id="vid"></div>
-    <div class="links">
-      <a href="https://www.instagram.com/eithoo.vxv/" target="_blank" rel="noopener">Instagram · @eithoo.vxv <span>↗</span></a>
-      <a href="https://www.threads.net/@eithoo.vxv" target="_blank" rel="noopener">Threads · @eithoo.vxv <span>↗</span></a>
+    <div id="vid"></div>
+    <div class="veil"></div>
+    <div class="top"><span>eithoos</span><button id="again">Drive again</button></div>
+    <div class="np">
+      <div><small>Now playing</small><b>My Only Vice</b><span>Justice, The Weeknd</span></div>
+      <div class="ctl">
+        <button id="snd" aria-label="Mute"><svg viewBox="0 0 24 24"><path id="sndp" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+        <a href="https://www.instagram.com/eithoo.vxv/" target="_blank" rel="noopener" aria-label="Instagram @eithoo.vxv"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM12 2c-2.7 0-3 0-4.1.1C4.3 2.3 2.3 4.3 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.2 3.6 2.2 5.6 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.2-3.6-2.2-5.6-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.7.1 3.9 1.4 4 4 .1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.6-1.3 3.9-4 4-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.7-.1-3.9-1.4-4-4-.1-1-.1-1.3-.1-4s0-3 .1-4c.1-2.6 1.3-3.9 4-4 1-.1 1.3-.1 4-.1z"/></svg></a>
+        <a href="https://www.threads.net/@eithoo.vxv" target="_blank" rel="noopener" aria-label="Threads @eithoo.vxv"><svg viewBox="0 0 24 24"><path d="M17.7 11.1l-.4-.2c-.2-3-1.9-4.8-4.7-4.8-1.7 0-3.1.7-4 2l1.5 1c.6-1 1.6-1.2 2.5-1.2 1 0 1.8.3 2.2.9.3.4.5 1 .6 1.7a11 11 0 0 0-2.6-.1c-2.6.1-4.2 1.7-4.1 3.8.1 1.1.6 2 1.5 2.6.8.5 1.8.8 2.8.7 1.4-.1 2.5-.6 3.2-1.6.6-.7 1-1.7 1.1-3 .7.4 1.2.9 1.4 1.6.5 1.1.5 2.8-.9 4.3-1.2 1.2-2.7 1.7-4.9 1.7-2.4 0-4.3-.8-5.5-2.3-1.1-1.4-1.7-3.5-1.7-6.1s.6-4.7 1.7-6.1C7.6 4.4 9.5 3.6 11.9 3.6c2.5 0 4.4.8 5.6 2.3.6.8 1.1 1.7 1.4 2.8l1.8-.5c-.4-1.4-1-2.6-1.8-3.6C17.4 2.7 15 1.7 12 1.7 8.9 1.7 6.5 2.7 5 4.6 3.6 6.4 2.9 8.9 2.9 12s.7 5.6 2.1 7.4c1.5 1.9 3.9 2.9 7 2.9 2.7 0 4.6-.7 6.2-2.3 2.1-2.1 2-4.7 1.3-6.3-.5-1.2-1.5-2-2.8-2.6zm-4.9 4.6c-1.1.1-2.3-.4-2.4-1.5 0-.8.6-1.7 2.4-1.8h.6c.6 0 1.2.1 1.8.2-.2 2.5-1.4 3-2.4 3.1z"/></svg></a>
+      </div>
     </div>
-    <button class="again" id="again">Drive again</button>
   </section>
 </div>
 
@@ -122,9 +114,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 {
 // ---- Song / video settings ----
 // YouTube video id (the part after watch?v=). Leave empty to use the Spotify player.
-const YT_ID = "";
-// TikTok video id (from tiktok.com/@user/video/<id>). Used first when set.
-const TT_ID = "7713892644186754326";
+const YT_ID = "8HbTVEnDTAU"; // official upload from the Justice and The Weeknd channel
+
 const SPOTIFY = "4y7O0hMC3IlGnTrORMxj9f";
 
 const $ = id => document.getElementById(id);
@@ -316,6 +307,7 @@ function win(){
   [523, 659, 784, 1047, 784, 1047].forEach((f, k) => beep(f, .22, "triangle", k * .13));
   $("resp").textContent = "RESPECT +   $" + g.cash.toLocaleString("en-US");
   show("passed");
+  loadVideo();
 }
 
 // ---- drawing ----
@@ -479,24 +471,36 @@ addEventListener("keydown", e => { if (e.code === "Space" && state === "drive"){
 addEventListener("keyup", e => { if (e.code === "Space") input.n = false; });
 $("go").addEventListener("click", start);
 $("retry").addEventListener("click", start);
+// The video loads muted while "Mission passed" shows; the tap on Play unmutes it,
+// which browsers allow because it happens inside the tap.
+let fr = null, muted = false;
+const yt = (func, args = []) => fr?.contentWindow?.postMessage(JSON.stringify({event: "command", func, args}), "*");
+function loadVideo(){
+  if (fr) return;
+  fr = document.createElement("iframe");
+  fr.src = `https://www.youtube.com/embed/${YT_ID}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&loop=1&playlist=${YT_ID}&iv_load_policy=3&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  fr.title = "My Only Vice";
+  fr.allow = "autoplay; encrypted-media; picture-in-picture";
+  fr.addEventListener("load", () => fr.contentWindow?.postMessage(JSON.stringify({event: "listening", id: 1}), "*"));
+  $("vid").appendChild(fr);
+}
+function sound(on){
+  muted = !on;
+  if (on){ yt("unMute"); yt("setVolume", [100]); } else yt("mute");
+  $("snd").setAttribute("aria-label", on ? "Mute" : "Unmute");
+  $("sndp").setAttribute("d", on
+    ? "M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"
+    : "M16.5 12A4.5 4.5 0 0 0 14 8v2.2l2.5 2.5V12zM19 12c0 .9-.2 1.8-.5 2.6l1.5 1.5A9 9 0 0 0 14 3.2v2.1a7 7 0 0 1 5 6.7zM4.3 3 3 4.3 7.7 9H3v6h4l5 5v-6.7l4.3 4.3c-.7.5-1.4.9-2.3 1.2v2.1a9 9 0 0 0 3.7-1.8l2 2 1.3-1.3L4.3 3zM12 4 9.9 6.1 12 8.2V4z");
+}
 $("play").addEventListener("click", () => {
-  // this tap is what lets the browser start the music with sound
-  if (TT_ID) $("vid").classList.add("tall");
-  $("vid").innerHTML = TT_ID
-    ? `<iframe src="https://www.tiktok.com/player/v1/${TT_ID}?autoplay=1&loop=1&music_info=1&description=0&rel=0&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1" title="My Only Vice" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`
-    : YT_ID
-    ? `<iframe src="https://www.youtube.com/embed/${YT_ID}?autoplay=1&playsinline=1&rel=0" title="My Only Vice" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
-    : `<iframe src="https://open.spotify.com/embed/track/${SPOTIFY}?utm_source=generator&theme=0" title="My Only Vice on Spotify" allow="autoplay; encrypted-media; fullscreen"></iframe>`;
-  const fr = $("vid").querySelector("iframe");
-  if (TT_ID && fr){
-    // TikTok's player starts muted; ask it to unmute and play once it is ready
-    const send = t => fr.contentWindow?.postMessage({type: t, "x-tiktok-player": true}, "*");
-    fr.addEventListener("load", () => [300, 1200, 2500].forEach(ms => setTimeout(() => { send("unMute"); send("play"); }, ms)));
-  }
-  state = "menu"; cancelAnimationFrame(raf);
+  loadVideo();
+  yt("seekTo", [0, true]); sound(true); yt("playVideo");
+  setTimeout(() => { if (!muted){ yt("unMute"); yt("playVideo"); } }, 800);
+  state = "menu"; cancelAnimationFrame(raf); quiet();
   show("end");
 });
-$("again").addEventListener("click", () => { $("vid").innerHTML = ""; start(); });
+$("snd").addEventListener("click", () => sound(muted));
+$("again").addEventListener("click", () => { $("vid").innerHTML = ""; fr = null; start(); });
 
 const ro = new ResizeObserver(fit);
 reset(); fit(); ro.observe(app);
