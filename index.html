@@ -72,6 +72,12 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .alert{position:absolute;left:0;right:0;top:30%;z-index:6;text-align:center;font:400 34px Anton,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .2s}
 .alert.on{opacity:1;animation:blink .4s steps(2) 5}
 @keyframes blink{50%{color:#ff3d8b}}
+#scare{position:fixed;inset:0;z-index:50;background:#000;display:none;place-items:center;overflow:hidden}
+#scare.on{display:grid;animation:scare .9s steps(1) 1}
+#scare svg{width:min(100vw,86vh);height:auto;animation:lunge .25s ease-out both, jitter .08s steps(2) infinite}
+@keyframes lunge{from{transform:scale(.4)}to{transform:scale(1.15)}}
+@keyframes jitter{50%{translate:6px -5px}}
+@keyframes scare{0%{background:#000}10%{background:#5a0000}20%{background:#000}35%{background:#7a0000}50%{background:#000}}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-5px)}75%{transform:translate(-4px,6px)}}
 @media (prefers-reduced-motion:reduce){.shake,.stars b.on,#nitro.ready,.alert.on{animation:none}}
@@ -115,6 +121,20 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
     <div class="r" id="resp">RESPECT +</div>
     <button class="pink" id="play">▶ Play the song</button>
   </section>
+
+  <div id="scare" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <defs><radialGradient id="sk" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#e8e2d8"/><stop offset=".7" stop-color="#9c958a"/><stop offset="1" stop-color="#2a2622"/></radialGradient>
+      <radialGradient id="ey" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff1a1a"/><stop offset=".35" stop-color="#7a0000"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
+      <path d="M200 18c-92 0-150 70-150 160 0 70 30 120 62 152 22 22 52 52 88 52s66-30 88-52c32-32 62-82 62-152 0-90-58-160-150-160z" fill="url(#sk)"/>
+      <ellipse cx="140" cy="170" rx="46" ry="58" fill="url(#ey)"/><ellipse cx="260" cy="170" rx="46" ry="58" fill="url(#ey)"/>
+      <circle cx="140" cy="172" r="7" fill="#fff"/><circle cx="260" cy="172" r="7" fill="#fff"/>
+      <path d="M190 230l10-28 10 28z" fill="#1a0f0c"/>
+      <path d="M96 268c40 70 168 70 208 0-30 46-178 46-208 0z" fill="#120606"/>
+      <path d="M112 280l14 22 12-18 14 24 12-22 14 26 12-24 14 26 12-24 14 24 12-22 14 18 12-20" fill="none" stroke="#efe6d6" stroke-width="7" stroke-linejoin="miter"/>
+      <path d="M70 120c20-30 50-48 80-50M330 120c-20-30-50-48-80-50" stroke="#2a2622" stroke-width="8" fill="none"/>
+    </svg>
+  </div>
 
   <section class="scr" id="end">
     <div id="vid"></div>
@@ -555,8 +575,35 @@ $("play").addEventListener("click", () => {
   setTimeout(() => { if (!muted){ yt("unMute"); yt("playVideo"); } }, 800);
   state = "menu"; cancelAnimationFrame(raf); quiet();
   show("end");
+  scared = false; armScare(16000); // ~1s for the video to start, then 15s of song
 });
 $("snd").addEventListener("click", () => sound(muted));
+// jump scare: once, after 15 seconds of the song actually playing
+let scareT = null, scared = false;
+function scream(){
+  try{
+    audio(); if (ac.state === "suspended") ac.resume();
+    const t = ac.currentTime, len = 1.3;
+    const buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, .6);
+    const n = ac.createBufferSource(); n.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(900, t); bp.frequency.linearRampToValueAtTime(2600, t + .25); bp.Q.value = 2;
+    const gn = ac.createGain(); gn.gain.setValueAtTime(.9, t); gn.gain.exponentialRampToValueAtTime(.01, t + len);
+    n.connect(bp).connect(gn).connect(ac.destination); n.start(t);
+    const o = ac.createOscillator(), og = ac.createGain(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(420, t); o.frequency.linearRampToValueAtTime(1300, t + .2); o.frequency.linearRampToValueAtTime(700, t + len);
+    og.gain.setValueAtTime(.35, t); og.gain.exponentialRampToValueAtTime(.01, t + len);
+    o.connect(og).connect(ac.destination); o.start(t); o.stop(t + len);
+  }catch(e){}
+}
+function jumpScare(){
+  if (scared || state !== "menu" || !$("end").classList.contains("show")) return;
+  scared = true;
+  yt("setVolume", [15]);
+  $("scare").classList.add("on"); scream();
+  setTimeout(() => { $("scare").classList.remove("on"); if (!muted) yt("setVolume", [100]); }, 1400);
+}
+function armScare(ms){ clearTimeout(scareT); scareT = setTimeout(jumpScare, ms); armScare.at = Date.now(); armScare.left = ms; }
 function pause(){
   if (state !== "drive") return;
   state = "paused"; quiet(); input.x = null; input.n = false; steerId = null;
@@ -574,10 +621,14 @@ addEventListener("keydown", e => { if (e.key === "p" || e.key === "Escape"){ if 
 let vpaused = false;
 $("vpp").addEventListener("click", () => {
   vpaused = !vpaused; yt(vpaused ? "pauseVideo" : "playVideo");
+  if (!scared){
+    if (vpaused){ clearTimeout(scareT); armScare.left -= Date.now() - armScare.at; }
+    else armScare(Math.max(500, armScare.left));
+  }
   $("vpp").setAttribute("aria-label", vpaused ? "Play" : "Pause");
   $("vppp").setAttribute("d", vpaused ? "M8 5v14l11-7z" : "M6 5h4v14H6zm8 0h4v14h-4z");
 });
-$("again").addEventListener("click", () => { $("vid").innerHTML = ""; fr = null; start(); });
+$("again").addEventListener("click", () => { clearTimeout(scareT); $("vid").innerHTML = ""; fr = null; start(); });
 
 const ro = new ResizeObserver(fit);
 reset(); fit(); ro.observe(app);
