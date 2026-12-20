@@ -16,19 +16,20 @@ html,body{height:100%}
 body{margin:0;background:var(--night);color:#fff;font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #app{position:relative;height:100dvh;max-width:560px;margin:0 auto;overflow:hidden;touch-action:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:14px;right:14px;z-index:5;font-family:Anton,Impact,sans-serif;pointer-events:none;opacity:0;transition:opacity .3s}
+.hud{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;z-index:5;pointer-events:none;opacity:0;transition:opacity .3s}
 .hud.on{opacity:1}
-.hudrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#pause{pointer-events:auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font:700 16px Barlow;background:rgba(0,0,0,.55);color:#fff;border:2px solid #fff;box-shadow:none;margin-left:auto;margin-right:6px}
-#paused{background:rgba(10,4,20,.7)}
-.cash{font-size:28px;color:var(--cash);text-shadow:2px 2px 0 #000}
-.stars{display:flex;gap:2px;font-size:24px}
-.stars b{color:rgba(255,255,255,.25);text-shadow:1px 1px 0 #000}
-.stars b.on{color:#fff;animation:flash .5s steps(2) 3}
-@keyframes flash{50%{color:var(--pink);transform:scale(1.3)}}
-.prog{margin-top:6px;height:10px;background:rgba(0,0,0,.55);border:2px solid #000;position:relative}
-.prog i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--teal),var(--pink));width:0}
-.goal{font:700 13px Barlow;text-shadow:1px 1px 0 #000;margin-top:2px;display:flex;justify-content:space-between}
+.hudrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{background:rgba(10,6,18,.6);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cash{font:400 22px/1 Anton,Impact,sans-serif;color:var(--cash)}
+#pause{pointer-events:auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font:700 15px Barlow;letter-spacing:1px;background:rgba(10,6,18,.6);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#paused{background:rgba(10,4,20,.75)}
+.stars{display:flex;gap:2px;font-size:18px;line-height:1}
+.stars b{color:rgba(255,255,255,.22)}
+.stars b.on{color:#fff;text-shadow:0 0 8px var(--pink);animation:flash .5s steps(2) 3}
+@keyframes flash{50%{color:var(--pink);transform:scale(1.25)}}
+.prog{margin-top:10px;height:4px;background:rgba(255,255,255,.14);border-radius:4px;position:relative;overflow:hidden}
+.prog i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--teal),var(--pink));width:0;border-radius:4px;box-shadow:0 0 8px var(--pink)}
+.goal{font:700 12px Barlow;opacity:.85;margin-top:4px;display:flex;justify-content:space-between;text-shadow:0 1px 2px #000}
 .scr{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 20px;opacity:0;pointer-events:none;transition:opacity .35s}
 .scr.show{opacity:1;pointer-events:auto}
 h1{font:400 clamp(48px,15vw,76px)/1 Anton,Impact,sans-serif;margin:0;text-shadow:4px 4px 0 #000}
@@ -59,14 +60,14 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .ctl svg{width:22px;height:22px;fill:currentColor}
 .top{position:absolute;top:calc(16px + env(safe-area-inset-top));left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;font:400 22px Anton,Impact,sans-serif;text-shadow:2px 2px 0 #000}
 .top button{font:700 14px Barlow;background:none;border:0;box-shadow:none;color:#fff;min-height:44px;padding:0;text-decoration:underline}
-#nitro{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;width:96px;height:96px;min-height:96px;border-radius:50%;padding:0;background:#2a6bff;color:#fff;font-size:20px;display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none;-webkit-touch-callout:none}
+#nitro{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;width:96px;height:96px;min-height:96px;border-radius:50%;padding:0;background:radial-gradient(circle at 35% 30%,#5b8cff,#1f4fd8);color:#fff;font-size:20px;display:none;border:2px solid rgba(255,255,255,.55);box-shadow:0 0 24px rgba(42,107,255,.55);flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none;-webkit-touch-callout:none}
 #nitro.on{display:flex}
 #nitro.ready{animation:pulse 1s infinite}
 #nitro small{font:700 12px Barlow;margin-top:4px}
-@keyframes pulse{50%{box-shadow:5px 5px 0 #000,0 0 0 8px rgba(42,107,255,.45)}}
+@keyframes pulse{50%{box-shadow:0 0 24px rgba(42,107,255,.55),0 0 0 10px rgba(42,107,255,.35)}}
 .meter{position:absolute;left:14px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;width:min(46%,200px);display:none;font:700 13px Barlow;text-shadow:1px 1px 0 #000;pointer-events:none}
 .meter.on{display:block}
-.meter div{height:12px;border:2px solid #000;background:rgba(0,0,0,.55);margin-top:3px}
+.meter div{height:6px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.14);margin-top:5px}
 .meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2a6bff,#2de2d0)}
 .alert{position:absolute;left:0;right:0;top:30%;z-index:6;text-align:center;font:400 34px Anton,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .2s}
 .alert.on{opacity:1;animation:blink .4s steps(2) 5}
@@ -81,7 +82,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
   <canvas id="c"></canvas>
 
   <div class="hud" id="hud">
-    <div class="hudrow"><div class="cash" id="cash">$0</div><button id="pause" aria-label="Pause">II</button><div class="stars" id="stars"></div></div>
+    <div class="hudrow"><div class="pill cash" id="cash">$0</div><div class="pill stars" id="stars"></div><button id="pause" aria-label="Pause">II</button></div>
     <div class="prog"><i id="bar"></i></div>
     <div class="goal"><span>Drive to eithoos' crib</span><span id="dist">0.9 km</span></div>
   </div>
@@ -175,7 +176,7 @@ function quiet(){ if (ac){ engGain.gain.setTargetAtTime(0, ac.currentTime, .05);
 // ---- game state ----
 const GOAL = 900;
 const LANES = 3;
-const COLORS = ["#2de2d0", "#ffd23f", "#8a5cff", "#ff8c42", "#e9e9f2", "#3a86ff"];
+const COLORS = ["#d9d6e3", "#ffb347", "#8a5cff", "#2de2d0", "#ff6b6b", "#9aa3b5"];
 const DEATH = [
   "You drove like you were late for a Barça match.",
   "The island has one road. You still crashed.",
@@ -351,21 +352,28 @@ function win(){
 
 // ---- drawing ----
 function rr(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+function glow(x, y, rad, col){
+  const gr = ctx.createRadialGradient(x, y, 0, x, y, rad);
+  gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = gr; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+}
 function car(x, y, col, cop){
   ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(-14, -26, 34, 62);
-  ctx.fillStyle = col; rr(-17, -31, 34, 62, 8); ctx.fill();
-  ctx.fillStyle = "#0d0d16"; rr(-13, -16, 26, 14, 4); ctx.fill(); rr(-12, 12, 24, 9, 3); ctx.fill();
+  // tail light glow on the road behind the car
+  glow(-8, 34, 16, "rgba(255,40,80,.35)"); glow(8, 34, 16, "rgba(255,40,80,.35)");
+  ctx.fillStyle = cop ? "#f2f2f7" : col; rr(-16, -30, 32, 60, 10); ctx.fill();
+  ctx.fillStyle = "rgba(10,8,20,.85)"; rr(-12, -14, 24, 13, 4); ctx.fill(); rr(-11, 11, 22, 8, 3); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.18)"; rr(-11, 0, 22, 10, 3); ctx.fill();
   if (cop){
-    ctx.fillStyle = "#fff"; ctx.fillRect(-17, -2, 34, 10);
+    ctx.fillStyle = "#111"; rr(-16, -30, 32, 12, [10, 10, 0, 0]); ctx.fill(); rr(-16, 20, 32, 10, [0, 0, 10, 10]); ctx.fill();
     const on = Math.floor(performance.now() / 140) % 2;
-    ctx.fillStyle = on ? "#ff2a2a" : "#2a6bff"; ctx.fillRect(-12, -1, 11, 7);
-    ctx.fillStyle = on ? "#2a6bff" : "#ff2a2a"; ctx.fillRect(1, -1, 11, 7);
-  } else {
-    ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(-3, -30, 6, 13);
+    glow(-7, 5, 26, on ? "rgba(255,40,60,.55)" : "rgba(40,110,255,.55)");
+    glow(7, 5, 26, on ? "rgba(40,110,255,.55)" : "rgba(255,40,60,.55)");
+    ctx.fillStyle = on ? "#ff2a3c" : "#2a6bff"; rr(-11, 2, 10, 5, 2); ctx.fill();
+    ctx.fillStyle = on ? "#2a6bff" : "#ff2a3c"; rr(1, 2, 10, 5, 2); ctx.fill();
   }
-  ctx.fillStyle = "#fff6c2"; ctx.fillRect(-14, -31, 7, 3); ctx.fillRect(7, -31, 7, 3);
-  ctx.fillStyle = "#ff2a4d"; ctx.fillRect(-14, 28, 7, 3); ctx.fillRect(7, 28, 7, 3);
+  ctx.fillStyle = "#fff8d6"; rr(-13, -30, 7, 3, 1.5); ctx.fill(); rr(6, -30, 7, 3, 1.5); ctx.fill();
+  ctx.fillStyle = "#ff2d55"; rr(-13, 27, 7, 3, 1.5); ctx.fill(); rr(6, 27, 7, 3, 1.5); ctx.fill();
   ctx.restore();
 }
 // player: GT-R style coupe, top-down (wide body, rear wing, quad round taillights, hood vents)
@@ -396,97 +404,104 @@ function gtr(){
   ctx.fillStyle = "#ff2a4d";
   for (const x of [-14, -8, 8, 14]){ ctx.beginPath(); ctx.arc(x, 34, 2.6, 0, 7); ctx.fill(); }
 }
-function palm(x, y, s, side){
-  ctx.save(); ctx.translate(x, y); ctx.scale(s * (side ? -1 : 1), s);
-  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(14, 10, 34, 14, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = "#1f6e4a"; ctx.lineWidth = 7; ctx.lineCap = "round";
-  for (let a = 0; a < 6; a++){
-    const ang = a / 6 * Math.PI * 2 + .3;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(Math.cos(ang) * 22, Math.sin(ang) * 22 - 6, Math.cos(ang) * 38, Math.sin(ang) * 38); ctx.stroke();
+function palm(x, y, sc, side){
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc * (side ? -1 : 1), sc);
+  ctx.strokeStyle = "#241634"; ctx.lineWidth = 5; ctx.lineCap = "round";
+  for (let a = 0; a < 7; a++){
+    const ang = a / 7 * Math.PI * 2 + .2;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(Math.cos(ang) * 20, Math.sin(ang) * 20 - 5, Math.cos(ang) * 34, Math.sin(ang) * 34 + 4); ctx.stroke();
   }
-  ctx.fillStyle = "#6b3e1f"; ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill();
   ctx.restore();
 }
 
+// Night-drive look: dark road with neon edges, quiet sea on the left, streetlights on the right
+const PINK = "#ff3d8b", CYAN = "#2de2d0";
 function draw(){
-  const r = road(), t = performance.now() / 1000;
-  // sea + waves on the left
-  ctx.fillStyle = "#1b9aaa"; ctx.fillRect(0, 0, r.l, H);
-  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
-  for (let i = 0; i < 12; i++){
-    const yy = ((i * 70 + g.dash * 1.3) % (H + 70)) - 35;
-    ctx.beginPath(); ctx.moveTo(6, yy); ctx.quadraticCurveTo(r.l * .3, yy - 6 + Math.sin(t + i) * 3, r.l * .6, yy); ctx.stroke();
+  const r = road(), t = performance.now() / 1000, R = r.l + r.w;
+  // ground
+  ctx.fillStyle = "#0a0612"; ctx.fillRect(0, 0, W, H);
+  // sea
+  const sea = ctx.createLinearGradient(0, 0, r.l, 0);
+  sea.addColorStop(0, "#071a2b"); sea.addColorStop(1, "#0c2a3d");
+  ctx.fillStyle = sea; ctx.fillRect(0, 0, r.l - 14, H);
+  ctx.strokeStyle = "rgba(45,226,208,.22)"; ctx.lineWidth = 1.5;
+  for (let i = 0; i < 9; i++){
+    const yy = ((i * 95 + g.dash * 1.2) % (H + 95)) - 40, w = (r.l - 24) * (.35 + (i % 3) * .18);
+    ctx.beginPath(); ctx.moveTo(8 + (i % 2) * 10, yy); ctx.quadraticCurveTo(8 + w / 2, yy - 5 + Math.sin(t * 1.5 + i) * 2, 8 + w, yy); ctx.stroke();
   }
-  ctx.fillStyle = "#f2d49b"; ctx.fillRect(r.l - 18, 0, 18, H);
-  // neon town on the right
-  ctx.fillStyle = "#3b1460"; ctx.fillRect(r.l + r.w, 0, W - r.l - r.w, H);
-  ctx.fillStyle = "#f2d49b"; ctx.fillRect(r.l + r.w, 0, 10, H);
-  const bx = r.l + r.w + 14, bw = W - bx - 4;
-  if (bw > 10){
-    for (let i = -1; i < Math.ceil(H / 120) + 1; i++){
-      const yy = ((i * 120 + g.dash * 2) % (H + 120)) - 60;
-      ctx.fillStyle = i % 2 ? "#ff3d8b" : "#2de2d0"; ctx.globalAlpha = .85;
-      ctx.fillRect(bx, yy, bw, 90); ctx.globalAlpha = 1;
-      ctx.fillStyle = "rgba(255,255,255,.55)";
-      for (let k = 0; k < 4; k++) ctx.fillRect(bx + 6, yy + 10 + k * 20, Math.max(4, bw - 12), 6);
-    }
-  }
+  // sand strip + right verge
+  ctx.fillStyle = "#1c1424"; ctx.fillRect(r.l - 14, 0, 14, H); ctx.fillRect(R, 0, W - R, H);
   // road
-  ctx.fillStyle = "#2b2236"; ctx.fillRect(r.l, 0, r.w, H);
-  ctx.fillStyle = "#ffd23f"; ctx.fillRect(r.l + 4, 0, 4, H); ctx.fillRect(r.l + r.w - 8, 0, 4, H);
-  ctx.fillStyle = "rgba(255,255,255,.7)";
+  ctx.fillStyle = "#151020"; ctx.fillRect(r.l, 0, r.w, H);
+  // neon road edges
+  ctx.save(); ctx.shadowBlur = 14;
+  ctx.shadowColor = PINK; ctx.fillStyle = PINK; ctx.fillRect(r.l + 3, 0, 3, H);
+  ctx.shadowColor = CYAN; ctx.fillStyle = CYAN; ctx.fillRect(R - 6, 0, 3, H);
+  ctx.restore();
+  // lane dashes
+  ctx.fillStyle = "rgba(255,255,255,.55)";
   for (let ln = 1; ln < LANES; ln++){
-    const lx = r.l + r.w * ln / LANES - 2;
-    for (let yy = -60 + g.dash; yy < H; yy += 60) ctx.fillRect(lx, yy, 4, 32);
+    const lx = r.l + r.w * ln / LANES - 1.5;
+    for (let yy = -60 + g.dash; yy < H; yy += 60) ctx.fillRect(lx, yy, 3, 26);
+  }
+  // streetlights on the right verge
+  for (let i = -1; i < Math.ceil(H / 160) + 1; i++){
+    const yy = ((i * 160 + g.dash * 1.0) % (H + 160)) - 80, lx = R + 12;
+    glow(lx - 18, yy, 46, "rgba(255,179,71,.16)");
+    ctx.fillStyle = "#2a2133"; ctx.fillRect(lx, yy - 2, Math.max(0, W - lx - 6), 4);
+    ctx.fillStyle = "#ffd28a"; ctx.beginPath(); ctx.arc(lx, yy, 3, 0, 7); ctx.fill();
   }
   // finish line
   const left = (GOAL - g.dist) * 6;
   if (left < H){
     const fy = g.y - left - 40;
     for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++){
-      ctx.fillStyle = (i + j) % 2 ? "#000" : "#fff"; ctx.fillRect(r.l + i * r.w / 12, fy + j * 12, r.w / 12 + 1, 12);
+      ctx.fillStyle = (i + j) % 2 ? "#0a0612" : "#fff"; ctx.fillRect(r.l + i * r.w / 12, fy + j * 10, r.w / 12 + 1, 10);
     }
-    ctx.fillStyle = "#fff"; ctx.font = "26px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-    ctx.fillText("EITHOOS' CRIB", W / 2, fy - 12);
+    ctx.save(); ctx.shadowBlur = 16; ctx.shadowColor = PINK;
+    ctx.fillStyle = "#fff"; ctx.font = "28px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("EITHOOS' CRIB", W / 2, fy - 14); ctx.restore();
   }
-  for (const p of g.palms) palm(p.side ? r.l + r.w + 8 : r.l - 10, p.y, p.s, p.side);
+  for (const p of g.palms) palm(p.side ? R + 26 : r.l - 28, p.y, p.s * .8, p.side);
+  // pickups
   for (const b of g.bills){
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.sin(t * 4 + b.x) * .2);
-    ctx.fillStyle = "#1e7a3a"; ctx.fillRect(-16, -9, 32, 18);
-    ctx.fillStyle = "#7dff9a"; ctx.fillRect(-13, -6, 26, 12);
-    ctx.fillStyle = "#0b3d1c"; ctx.font = "bold 13px Barlow, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("$", 0, 1);
-    ctx.restore();
+    const by = b.y + Math.sin(t * 4 + b.x) * 2;
+    glow(b.x, by, 26, "rgba(125,255,154,.35)");
+    ctx.fillStyle = "#7dff9a"; ctx.beginPath(); ctx.arc(b.x, by, 11, 0, 7); ctx.fill();
+    ctx.fillStyle = "#0b3d1c"; ctx.font = "bold 14px Barlow, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("$", b.x, by + 1);
   }
   for (const n of g.cans){
-    ctx.save(); ctx.translate(n.x, n.y);
-    ctx.fillStyle = "#2a6bff"; rr(-10, -16, 20, 32, 5); ctx.fill();
-    ctx.fillStyle = "#cfe0ff"; ctx.fillRect(-4, -21, 8, 6);
-    ctx.fillStyle = "#fff"; ctx.font = "bold 12px Barlow, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("N₂O", 0, 2);
-    ctx.restore();
+    const ny = n.y + Math.sin(t * 4 + n.x) * 2;
+    glow(n.x, ny, 28, "rgba(42,107,255,.45)");
+    ctx.fillStyle = "#2a6bff"; rr(n.x - 9, ny - 14, 18, 28, 9); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(n.x + 2, ny - 9); ctx.lineTo(n.x - 5, ny + 2); ctx.lineTo(n.x, ny + 2); ctx.lineTo(n.x - 2, ny + 9); ctx.lineTo(n.x + 5, ny - 2); ctx.lineTo(n.x, ny - 2); ctx.closePath(); ctx.fill();
   }
   for (const c of g.cars){
     if (c.spin){ ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.spin); car(0, 0, c.c, false); ctx.restore(); }
-    else car(c.x, c.y, c.cop ? "#15151f" : c.c, c.cop);
+    else car(c.x, c.y, c.c, c.cop);
   }
+  // player
+  glow(g.x, g.y + 4, 46, g.boost ? "rgba(45,226,208,.45)" : "rgba(255,61,139,.35)");
   if (g.boost){
-    const fl = 18 + Math.random() * 16;
+    const fl = 22 + Math.random() * 18;
     for (const ox of [-8, 8]){
-      ctx.fillStyle = "#2de2d0"; ctx.beginPath(); ctx.moveTo(g.x + ox - 5, g.y + 36); ctx.lineTo(g.x + ox + 5, g.y + 36); ctx.lineTo(g.x + ox, g.y + 36 + fl); ctx.fill();
+      ctx.fillStyle = CYAN; ctx.beginPath(); ctx.moveTo(g.x + ox - 5, g.y + 36); ctx.lineTo(g.x + ox + 5, g.y + 36); ctx.lineTo(g.x + ox, g.y + 36 + fl); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(g.x + ox - 2, g.y + 36); ctx.lineTo(g.x + ox + 2, g.y + 36); ctx.lineTo(g.x + ox, g.y + 36 + fl * .5); ctx.fill();
     }
-    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
-    for (let i = 0; i < 14; i++){ const lx = Math.random() * W, ly = Math.random() * H; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 40 + Math.random() * 40); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 12; i++){ const lx = Math.random() * W, ly = Math.random() * H; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 50 + Math.random() * 50); ctx.stroke(); }
   }
   ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.max(-.25, Math.min(.25, g.vx / 1600)));
   gtr();
   ctx.restore();
   if (g.cops && state === "drive"){
-    ctx.fillStyle = Math.floor(t * 7) % 2 ? "rgba(255,40,40,.12)" : "rgba(40,90,255,.12)";
+    ctx.fillStyle = Math.floor(t * 6) % 2 ? "rgba(255,40,60,.07)" : "rgba(40,110,255,.07)";
     ctx.fillRect(0, 0, W, H);
   }
-  const gr = ctx.createLinearGradient(0, 0, 0, H);
-  gr.addColorStop(0, "rgba(122,31,110,.35)"); gr.addColorStop(.5, "rgba(255,61,139,.05)"); gr.addColorStop(1, "rgba(26,11,46,.35)");
-  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  // soft vignette
+  const v = ctx.createRadialGradient(W / 2, H * .55, Math.min(W, H) * .35, W / 2, H * .55, Math.max(W, H) * .75);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.55)");
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
 }
 
 // ---- input ----
