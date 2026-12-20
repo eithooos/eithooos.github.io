@@ -72,12 +72,14 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .alert{position:absolute;left:0;right:0;top:30%;z-index:6;text-align:center;font:400 34px Anton,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .2s}
 .alert.on{opacity:1;animation:blink .4s steps(2) 5}
 @keyframes blink{50%{color:#ff3d8b}}
-#scare{position:fixed;inset:0;z-index:50;background:#000;display:none;place-items:center;overflow:hidden}
-#scare.on{display:grid;animation:scare .9s steps(1) 1}
-#scare svg{width:min(100vw,86vh);height:auto;animation:lunge .25s ease-out both, jitter .08s steps(2) infinite}
-@keyframes lunge{from{transform:scale(.4)}to{transform:scale(1.15)}}
-@keyframes jitter{50%{translate:6px -5px}}
-@keyframes scare{0%{background:#000}10%{background:#5a0000}20%{background:#000}35%{background:#7a0000}50%{background:#000}}
+#scare{position:fixed;inset:0;z-index:50;background:#000;display:none;overflow:hidden}
+#scare.on{display:block;animation:strobe .7s steps(1) 1}
+#scare svg{position:absolute;inset:0;width:100%;height:100%;animation:lunge .18s cubic-bezier(.2,1.6,.4,1) both, jitter .06s steps(2) infinite, rgb .12s steps(2) infinite}
+#scare .grain{position:absolute;inset:-50%;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);animation:jitter .05s steps(2) infinite;mix-blend-mode:overlay}
+@keyframes lunge{from{transform:scale(.25)}to{transform:scale(1.12)}}
+@keyframes jitter{50%{translate:7px -6px}}
+@keyframes rgb{0%{filter:drop-shadow(6px 0 0 rgba(255,0,0,.7)) drop-shadow(-6px 0 0 rgba(0,255,255,.5))}50%{filter:drop-shadow(-9px 2px 0 rgba(255,0,0,.7)) drop-shadow(8px -2px 0 rgba(0,255,255,.5)) contrast(1.4)}}
+@keyframes strobe{0%{opacity:1}8%{opacity:.15}12%{opacity:1}30%{opacity:.4}34%{opacity:1}}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-5px)}75%{transform:translate(-4px,6px)}}
 @media (prefers-reduced-motion:reduce){.shake,.stars b.on,#nitro.ready,.alert.on{animation:none}}
@@ -123,17 +125,49 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
   </section>
 
   <div id="scare" aria-hidden="true">
-    <svg viewBox="0 0 400 400">
-      <defs><radialGradient id="sk" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#e8e2d8"/><stop offset=".7" stop-color="#9c958a"/><stop offset="1" stop-color="#2a2622"/></radialGradient>
-      <radialGradient id="ey" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff1a1a"/><stop offset=".35" stop-color="#7a0000"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
-      <path d="M200 18c-92 0-150 70-150 160 0 70 30 120 62 152 22 22 52 52 88 52s66-30 88-52c32-32 62-82 62-152 0-90-58-160-150-160z" fill="url(#sk)"/>
-      <ellipse cx="140" cy="170" rx="46" ry="58" fill="url(#ey)"/><ellipse cx="260" cy="170" rx="46" ry="58" fill="url(#ey)"/>
-      <circle cx="140" cy="172" r="7" fill="#fff"/><circle cx="260" cy="172" r="7" fill="#fff"/>
-      <path d="M190 230l10-28 10 28z" fill="#1a0f0c"/>
-      <path d="M96 268c40 70 168 70 208 0-30 46-178 46-208 0z" fill="#120606"/>
-      <path d="M112 280l14 22 12-18 14 24 12-22 14 26 12-24 14 26 12-24 14 24 12-22 14 18 12-20" fill="none" stroke="#efe6d6" stroke-width="7" stroke-linejoin="miter"/>
-      <path d="M70 120c20-30 50-48 80-50M330 120c-20-30-50-48-80-50" stroke="#2a2622" stroke-width="8" fill="none"/>
+    <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <filter id="warp" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency=".018 .03" numOctaves="2" seed="7" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="skin" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="3"/>
+          <feColorMatrix values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .06  0 0 0 .55 0"/>
+          <feComposite in2="SourceGraphic" operator="in"/>
+        </filter>
+        <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+        <radialGradient id="flesh" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#cfd1c2"/><stop offset=".45" stop-color="#8f9384"/><stop offset=".8" stop-color="#3d3f36"/><stop offset="1" stop-color="#0b0b09"/></radialGradient>
+        <radialGradient id="pit" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#000"/><stop offset=".75" stop-color="#050303"/><stop offset="1" stop-color="#2a201a"/></radialGradient>
+        <radialGradient id="vig" cx="50%" cy="45%" r="70%"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></radialGradient>
+      </defs>
+      <rect width="400" height="520" fill="#050404"/>
+      <g filter="url(#warp)">
+        <!-- long, hollow face -->
+        <path d="M200 30c-88 0-132 66-136 150-3 60 10 112 30 160 20 50 48 120 106 150 58-30 86-100 106-150 20-48 33-100 30-160C332 96 288 30 200 30z" fill="url(#flesh)"/>
+        <path d="M200 30c-88 0-132 66-136 150-3 60 10 112 30 160 20 50 48 120 106 150 58-30 86-100 106-150 20-48 33-100 30-160C332 96 288 30 200 30z" fill="#fff" filter="url(#skin)"/>
+        <!-- sunken cheeks and brow shadow -->
+        <path d="M96 250c20 40 30 90 60 130M304 250c-20 40-30 90-60 130" stroke="#1a1a15" stroke-width="22" opacity=".45" fill="none" filter="url(#blur)"/>
+        <path d="M86 150c40-30 90-32 114-10 24-22 74-20 114 10" stroke="#0e0e0b" stroke-width="26" opacity=".6" fill="none" filter="url(#blur)"/>
+        <!-- eye pits -->
+        <path d="M92 178c8-38 52-52 82-30 18 14 18 52-2 72-26 26-90 10-80-42z" fill="url(#pit)"/>
+        <path d="M308 178c-8-38-52-52-82-30-18 14-18 52 2 72 26 26 90 10 80-42z" fill="url(#pit)"/>
+        <circle cx="140" cy="186" r="4.5" fill="#fff"/><circle cx="262" cy="190" r="4.5" fill="#fff"/>
+        <circle cx="140" cy="186" r="12" fill="#ff1f1f" opacity=".35" filter="url(#blur)"/><circle cx="262" cy="190" r="12" fill="#ff1f1f" opacity=".35" filter="url(#blur)"/>
+        <!-- nose cavity -->
+        <path d="M200 236c-10 20-18 36-12 44 6 6 18 6 24 0 6-8-2-24-12-44z" fill="#0a0806"/>
+        <!-- unhinged mouth -->
+        <path d="M150 312c-8 70 10 150 50 178 40-28 58-108 50-178-16-14-84-14-100 0z" fill="#030202"/>
+        <path d="M156 318l6 30 8-28 6 34 8-34 6 36 8-36 6 36 8-34 6 34 8-30 6 28 6-34" fill="none" stroke="#d9d3bd" stroke-width="4" stroke-linejoin="bevel"/>
+        <path d="M168 470l6-26 8 22 6-28 8 26 8-28 6 24 8-22 6 22" fill="none" stroke="#bfb8a0" stroke-width="4"/>
+        <!-- cracks -->
+        <path d="M200 60l-8 30 12 20-10 28M120 90l20 26-6 22M290 100l-16 22 8 20M110 300l18 20-4 26M300 290l-14 26 6 22" stroke="#141410" stroke-width="2" fill="none"/>
+        <!-- blood -->
+        <path d="M128 220c-2 30 4 60 0 96 6-20 10-60 8-96zM270 224c3 26-2 52 2 84 4-22 6-56 4-84zM192 480c-2 14 2 30 0 40h6c0-12 2-26-2-40z" fill="#5c0000"/>
+      </g>
+      <rect width="400" height="520" fill="url(#vig)"/>
     </svg>
+    <div class="grain"></div>
   </div>
 
   <section class="scr" id="end">
@@ -589,12 +623,20 @@ function scream(){
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, .6);
     const n = ac.createBufferSource(); n.buffer = buf;
     const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(900, t); bp.frequency.linearRampToValueAtTime(2600, t + .25); bp.Q.value = 2;
-    const gn = ac.createGain(); gn.gain.setValueAtTime(.9, t); gn.gain.exponentialRampToValueAtTime(.01, t + len);
+    const gn = ac.createGain(); gn.gain.setValueAtTime(1, t); gn.gain.exponentialRampToValueAtTime(.01, t + len);
     n.connect(bp).connect(gn).connect(ac.destination); n.start(t);
     const o = ac.createOscillator(), og = ac.createGain(); o.type = "sawtooth";
     o.frequency.setValueAtTime(420, t); o.frequency.linearRampToValueAtTime(1300, t + .2); o.frequency.linearRampToValueAtTime(700, t + len);
     og.gain.setValueAtTime(.35, t); og.gain.exponentialRampToValueAtTime(.01, t + len);
-    o.connect(og).connect(ac.destination); o.start(t); o.stop(t + len);
+    const ws = ac.createWaveShaper(), curve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++){ const x = i / 512 - 1; curve[i] = Math.tanh(x * 6); }
+    ws.curve = curve;
+    o.connect(ws).connect(og).connect(ac.destination); o.start(t); o.stop(t + len);
+    const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = "square";
+    o2.frequency.setValueAtTime(55, t); o2.frequency.linearRampToValueAtTime(38, t + len);
+    g2.gain.setValueAtTime(.4, t); g2.gain.exponentialRampToValueAtTime(.01, t + len);
+    o2.connect(g2).connect(ac.destination); o2.start(t); o2.stop(t + len);
+    navigator.vibrate?.([300, 80, 400]);
   }catch(e){}
 }
 // fires once per visit, 7 seconds into the drive; the game freezes underneath it
