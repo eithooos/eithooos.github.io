@@ -57,6 +57,18 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .ctl svg{width:22px;height:22px;fill:currentColor}
 .top{position:absolute;top:calc(16px + env(safe-area-inset-top));left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;font:400 22px Anton,Impact,sans-serif;text-shadow:2px 2px 0 #000}
 .top button{font:700 14px Barlow;background:none;border:0;box-shadow:none;color:#fff;min-height:44px;padding:0;text-decoration:underline}
+#nitro{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;width:96px;height:96px;min-height:96px;border-radius:50%;padding:0;background:#2a6bff;color:#fff;font-size:20px;display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none;-webkit-touch-callout:none}
+#nitro.on{display:flex}
+#nitro.ready{animation:pulse 1s infinite}
+#nitro small{font:700 12px Barlow;margin-top:4px}
+@keyframes pulse{50%{box-shadow:5px 5px 0 #000,0 0 0 8px rgba(42,107,255,.45)}}
+.meter{position:absolute;left:14px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;width:min(46%,200px);display:none;font:700 13px Barlow;text-shadow:1px 1px 0 #000;pointer-events:none}
+.meter.on{display:block}
+.meter div{height:12px;border:2px solid #000;background:rgba(0,0,0,.55);margin-top:3px}
+.meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2a6bff,#2de2d0)}
+.alert{position:absolute;left:0;right:0;top:30%;z-index:6;text-align:center;font:400 34px Anton,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .2s}
+.alert.on{opacity:1;animation:blink .4s steps(2) 5}
+@keyframes blink{50%{color:#ff3d8b}}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-5px)}75%{transform:translate(-4px,6px)}}
 @media (prefers-reduced-motion:reduce){.shake,.stars b.on,#nitro.ready,.alert.on{animation:none}}
@@ -452,9 +464,12 @@ function draw(){
 
 // ---- input ----
 const px = e => e.clientX - app.getBoundingClientRect().left;
-app.addEventListener("pointerdown", e => { if (state === "drive") input.x = px(e); });
-app.addEventListener("pointermove", e => { if (state === "drive" && (e.buttons || e.pointerType === "touch")) input.x = px(e); });
-for (const ev of ["pointerup", "pointercancel", "pointerleave"]) app.addEventListener(ev, () => { input.x = null; });
+// steering follows one finger; a second finger can hold NITRO at the same time
+let steerId = null;
+const onNitro = e => e.target.closest && e.target.closest("#nitro");
+app.addEventListener("pointerdown", e => { if (state === "drive" && !onNitro(e)){ steerId = e.pointerId; input.x = px(e); } });
+app.addEventListener("pointermove", e => { if (state === "drive" && e.pointerId === steerId) input.x = px(e); });
+for (const ev of ["pointerup", "pointercancel"]) app.addEventListener(ev, e => { if (e.pointerId === steerId){ steerId = null; input.x = null; } });
 addEventListener("keydown", e => {
   if (e.key === "ArrowLeft" || e.key === "a"){ input.l = true; input.x = null; }
   if (e.key === "ArrowRight" || e.key === "d"){ input.r = true; input.x = null; }
