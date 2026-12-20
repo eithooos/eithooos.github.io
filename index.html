@@ -81,7 +81,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
   <div class="hud" id="hud">
     <div class="hudrow"><div class="cash" id="cash">$0</div><div class="stars" id="stars"></div></div>
     <div class="prog"><i id="bar"></i></div>
-    <div class="goal"><span>Drive to eithoos' crib</span><span id="dist">1.2 km</span></div>
+    <div class="goal"><span>Drive to eithoos' crib</span><span id="dist">0.9 km</span></div>
   </div>
 
   <div class="meter" id="meter">Nitro<div><i id="nbar"></i></div></div>
@@ -164,7 +164,7 @@ function beep(fr, d = .12, type = "square", when = 0, vol = .08){
 function quiet(){ if (ac){ engGain.gain.setTargetAtTime(0, ac.currentTime, .05); sirenGain.gain.setTargetAtTime(0, ac.currentTime, .05); } }
 
 // ---- game state ----
-const GOAL = 1200;
+const GOAL = 900;
 const LANES = 3;
 const COLORS = ["#2de2d0", "#ffd23f", "#8a5cff", "#ff8c42", "#e9e9f2", "#3a86ff"];
 const DEATH = [
@@ -211,7 +211,7 @@ function start(){
 
 function spawnCar(){
   const lane = Math.floor(Math.random() * LANES);
-  const cop = g.stars >= 2 && Math.random() < .15 + g.stars * .06;
+  const cop = g.stars >= 2 && Math.random() < .08 + g.stars * .04;
   if (cop) g.cars.push({x: laneX(lane), y: H + 80, v: 0, cop: true});
   else g.cars.push({x: laneX(lane), y: -90, v: g.speed * (.35 + Math.random() * .3), cop: false, c: COLORS[Math.random() * COLORS.length | 0]});
 }
@@ -230,9 +230,9 @@ function loop(now){
 function step(dt){
   g.t += dt;
   const r = road();
-  const base = Math.min(520, 260 + g.t * 8);
+  const base = Math.min(440, 240 + g.t * 6);
   g.boost = input.n && g.n2o > 0;
-  if (g.boost) g.n2o = Math.max(0, g.n2o - 38 * dt); else g.n2o = Math.min(100, g.n2o + 7 * dt);
+  if (g.boost) g.n2o = Math.max(0, g.n2o - 26 * dt); else g.n2o = Math.min(100, g.n2o + 11 * dt);
   g.speed += ((g.boost ? base * 1.75 : base) - g.speed) * Math.min(1, dt * 4);
   g.dist += g.speed * dt / 6;
   g.flame = g.boost ? g.flame + dt : 0;
@@ -255,9 +255,9 @@ function step(dt){
   for (const p of g.palms){ p.y += dy; if (p.y > H + 120){ p.y -= H + 240 + Math.random() * 80; p.s = .8 + Math.random() * .5; } }
 
   g.spawn -= dt;
-  if (g.spawn <= 0){ spawnCar(); g.spawn = Math.max(.4, 1.1 - g.t * .02) * (.7 + Math.random() * .6); }
+  if (g.spawn <= 0){ spawnCar(); g.spawn = Math.max(.7, 1.4 - g.t * .015) * (.8 + Math.random() * .5); }
   g.canT -= dt;
-  if (g.canT <= 0){ g.cans.push({x: laneX(Math.random() * LANES | 0), y: -40}); g.canT = 4 + Math.random() * 3; }
+  if (g.canT <= 0){ g.cans.push({x: laneX(Math.random() * LANES | 0), y: -40}); g.canT = 3 + Math.random() * 2; }
   g.billT -= dt;
   if (g.billT <= 0){ g.bills.push({x: laneX(Math.random() * LANES | 0), y: -40}); g.billT = .9 + Math.random() * 1.2; }
 
@@ -266,8 +266,8 @@ function step(dt){
     if (c.hit){ c.x += c.kx * 420 * dt; c.spin = (c.spin || 0) + c.kx * 8 * dt; }
     if (c.cop){
       // cops run a bit faster than your normal top speed, but nitro leaves them behind
-      c.v = base + 70 + g.stars * 10;
-      c.x += Math.sign(g.x - c.x) * Math.min(Math.abs(g.x - c.x), 40 * dt);
+      c.v = base + 45 + g.stars * 6;
+      c.x += Math.sign(g.x - c.x) * Math.min(Math.abs(g.x - c.x), 25 * dt);
     }
   }
   g.cars = g.cars.filter(c => c.y < H + (c.cop ? 120 : 200) && c.y > -260);
@@ -281,7 +281,7 @@ function step(dt){
 
   for (const c of g.cars){
     if (c.hit) continue;
-    if (Math.abs(c.x - g.x) < 28 && Math.abs(c.y - g.y) < 52){
+    if (Math.abs(c.x - g.x) < 24 && Math.abs(c.y - g.y) < 46){
       if (g.boost && !c.cop){ c.hit = true; c.kx = c.x < g.x ? -1 : 1; g.cash += 50; beep(140, .2, "square", 0, .1); app.classList.remove("shake"); void app.offsetWidth; app.classList.add("shake"); continue; }
       return crash(c.cop);
     }
