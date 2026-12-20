@@ -487,6 +487,12 @@ $("play").addEventListener("click", () => {
     : YT_ID
     ? `<iframe src="https://www.youtube.com/embed/${YT_ID}?autoplay=1&playsinline=1&rel=0" title="My Only Vice" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
     : `<iframe src="https://open.spotify.com/embed/track/${SPOTIFY}?utm_source=generator&theme=0" title="My Only Vice on Spotify" allow="autoplay; encrypted-media; fullscreen"></iframe>`;
+  const fr = $("vid").querySelector("iframe");
+  if (TT_ID && fr){
+    // TikTok's player starts muted; ask it to unmute and play once it is ready
+    const send = t => fr.contentWindow?.postMessage({type: t, "x-tiktok-player": true}, "*");
+    fr.addEventListener("load", () => [300, 1200, 2500].forEach(ms => setTimeout(() => { send("unMute"); send("play"); }, ms)));
+  }
   state = "menu"; cancelAnimationFrame(raf);
   show("end");
 });
